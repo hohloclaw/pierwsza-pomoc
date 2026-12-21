@@ -1,0 +1,215 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body><meta name="claude:viewport-fit-sides" content="cover">
+<title>Test: pierwsza pomoc na budowie</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Layout: one narrow column, like a printed exam sheet. Hi-vis yellow marks the active step, green/red are reserved for right/wrong. */
+:root {
+  --bg: #f3f4f1;
+  --surface: #ffffff;
+  --ink: #1b2430;
+  --muted: #5d6877;
+  --line: #d5d9d2;
+  --accent: #f2b705;
+  --on-accent: #1b2430;
+  --ok: #167a3e;
+  --ok-bg: #e3f3e8;
+  --bad: #b3261e;
+  --bad-bg: #fbe6e4;
+  --font-display: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  --font-body: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.45;
+  padding-block: 20px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; margin: 0; letter-spacing: .01em; text-wrap: balance; }
+h1 { font-size: 40px; line-height: 1.05; }
+h2 { font-size: 28px; }
+p { margin: 0; }
+.tag { font-family: var(--font-display); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; font-size: 14px; color: var(--muted); }
+.stripe { height: 10px; border-radius: 2px; background: repeating-linear-gradient(-45deg, var(--accent) 0 14px, var(--ink) 14px 28px); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.rule { border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.rule b { display: block; font-family: var(--font-display); font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
+.rule span { color: var(--muted); font-size: 14px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, .zoomable:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.btn { background: var(--accent); color: var(--on-accent); border: 0; border-radius: 8px; padding: 14px 20px; font-family: var(--font-display); font-weight: 700; font-size: 22px; letter-spacing: .03em; text-transform: uppercase; min-height: 52px; }
+.btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
+.btn:active { transform: translateY(1px); }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.score-now { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 15px; }
+.bar { display: flex; gap: 4px; }
+.bar i { flex: 1; height: 8px; border-radius: 2px; background: var(--line); }
+.bar i.cur { background: var(--accent); }
+.bar i.ok { background: var(--ok); }
+.bar i.bad { background: var(--bad); }
+.qnum { font-family: var(--font-display); font-weight: 600; font-size: 15px; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
+.qtext { font-size: 19px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.fig { border: 1px solid var(--line); border-radius: 8px; background: #fff; overflow-x: auto; }
+.fig img { display: block; width: 100%; height: auto; max-width: none; }
+.fig.zoom img { width: 220%; }
+.fig-note { font-size: 13px; color: var(--muted); margin-top: -6px; }
+.opts { display: flex; flex-direction: column; gap: 10px; }
+.opt { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: flex-start; text-align: left; width: 100%; background: var(--surface); border: 2px solid var(--line); border-radius: 10px; padding: 12px 14px; min-height: 56px; }
+.opt .l { flex: none; width: 34px; height: 34px; border-radius: 6px; display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: 20px; background: var(--bg); border: 2px solid var(--line); }
+.opt .t { min-width: 7em; padding-top: 4px; overflow-wrap: anywhere; flex: 1 1 7em; }
+.opt .m { flex: 0 1 auto; margin-left: auto; font-family: var(--font-display); font-weight: 700; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; padding-top: 7px; }
+button.opt:not(:disabled):hover { border-color: var(--ink); }
+.opt.right { border-color: var(--ok); background: var(--ok-bg); }
+.opt.right .l { background: var(--ok); border-color: var(--ok); color: var(--bg); }
+.opt.right .m { color: var(--ok); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-bg); }
+.opt.wrong .l { background: var(--bad); border-color: var(--bad); color: var(--bg); }
+.opt.wrong .m { color: var(--bad); }
+.opt.picked-note { border-style: solid; }
+.opt:disabled { cursor: default; opacity: 1; color: var(--ink); }
+.verdict { border-radius: 8px; padding: 12px 14px; font-weight: 600; }
+.verdict.ok { background: var(--ok-bg); color: var(--ok); }
+.verdict.bad { background: var(--bad-bg); color: var(--bad); }
+.verdict small { display: block; font-weight: 400; color: var(--ink); margin-top: 4px; font-size: 15px; }
+.result-big { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.result-big b { font-family: var(--font-display); font-size: 72px; line-height: 1; font-variant-numeric: tabular-nums; }
+.result-big span { font-size: 20px; color: var(--muted); }
+.pill { display: inline-block; font-family: var(--font-display); font-weight: 700; font-size: 22px; letter-spacing: .06em; text-transform: uppercase; padding: 6px 14px; border-radius: 6px; width: fit-content; }
+.pill.ok { background: var(--ok-bg); color: var(--ok); border: 2px solid var(--ok); }
+.pill.bad { background: var(--bad-bg); color: var(--bad); border: 2px solid var(--bad); }
+.review { display: flex; flex-direction: column; gap: 16px; }
+.rq { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.rq-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.rq-head .st { font-family: var(--font-display); font-weight: 700; font-size: 16px; letter-spacing: .06em; text-transform: uppercase; }
+.rq-head .st.ok { color: var(--ok); }
+.rq-head .st.bad { color: var(--bad); }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.actions .btn { flex: 1 1 200px; }
+@media (max-width: 420px) { h1 { font-size: 34px; } .result-big b { font-size: 60px; } .qtext { font-size: 18px; } }
+@media (prefers-reduced-motion: no-preference) { .opt { transition: border-color .12s, background-color .12s; } }
+</style>
+<style>
+.langs{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.lb{font:600 15px var(--font-body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.mats{display:flex;flex-direction:column;gap:10px}.mat{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--ink)}.mat:hover{border-color:var(--accent)}.mi{flex:none;font:700 13px var(--font-display);letter-spacing:.06em;background:var(--accent);color:var(--on-accent);border-radius:4px;padding:6px 8px}.mt{display:flex;flex-direction:column;min-width:0}.mt small{color:var(--muted)}
+.lb.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+</style>
+<div class="wrap" id="app"></div>
+<script>
+var QSA = {"pl": [{"n": 1, "q": "Pracownik upadł obok uszkodzonej przedłużki. Podejrzewasz porażenie prądem. Możesz bezpiecznie wyłączyć zasilanie z rozdzielnicy. Co robisz najpierw?", "o": ["Odciągam pracownika, chwytając za ubranie.", "Wyłączam zasilanie, zanim dotknę pracownika.", "Zakładam rękawice robocze i odsuwam przewód."], "a": 1}, {"n": 2, "q": "Dzwonisz pod 112. Budowa ma dwa wjazdy, ale tylko jeden jest przejezdny. Co przekazujesz?", "o": ["Nazwę wykonawcy i numer telefonu do kierownika.", "Sam adres budowy, bo ratownicy znajdą właściwą bramę.", "Dokładną lokalizację, przejezdny wjazd, co się stało oraz liczbę i stan poszkodowanych."], "a": 2}, {"n": 3, "q": "W bezpiecznym miejscu dorosły pracownik nie reaguje na głos ani dotyk. Jesteś sam i masz telefon. Co robisz?", "o": ["Od razu dzwonię pod 112, włączam głośnik i oceniam oddech, gdy telefon się łączy.", "Dzwonię dopiero wtedy, gdy upewnię się, że nie oddycha normalnie.", "Najpierw idę po apteczkę, a telefon wykonuję po powrocie."], "a": 0}, {"n": 4, "q": "Wykonujesz uciski klatki piersiowej u dorosłego. Jakie tempo i głębokość są prawidłowe?", "o": ["60–80 na minutę, 5–6 cm.", "100–120 na minutę, 2–3 cm.", "100–120 na minutę, 5–6 cm."], "a": 2}, {"n": 5, "q": "Podczas resuscytacji ktoś przynosi AED, czyli automatyczny defibrylator. Co robisz?", "o": ["Czekam z użyciem AED, aż przyjedzie zespół ratownictwa.", "Włączam AED, przyklejam elektrody do odsłoniętej klatki i wykonuję polecenia urządzenia.", "Przyklejam elektrody na koszulkę, żeby nie tracić czasu na odsłonięcie klatki."], "a": 1}, {"n": 6, "q": "Pracownik głęboko przeciął przedramię. Krew płynie obficie, w ranie nic nie tkwi, a druga osoba wzywa pomoc. Jak zaczynasz tamować krwawienie?", "o": ["Mocno i nieprzerwanie uciskam miejsce krwawienia przez gazę lub czysty materiał.", "Unoszę rękę ponad głowę, ale nie uciskam rany.", "Najpierw przemywam ranę i dopiero potem zakładam opatrunek."], "a": 0}, {"n": 7, "q": "Pracownik spadł z rusztowania. Jest przytomny, oddycha normalnie i skarży się na ból szyi. Nic mu dalej nie zagraża. Co robisz?", "o": ["Pomagam mu wstać, żeby sprawdzić, czy może chodzić.", "Przenoszę go do samochodu, żeby szybciej dotarł do szpitala.", "Proszę, żeby się nie ruszał, wzywam pomoc i obserwuję jego stan."], "a": 2}, {"n": 8, "q": "Pracownik dotknął rozgrzanego elementu i oparzył niewielki fragment przedramienia. Co robisz?", "o": ["Chłodzę oparzone miejsce chłodną, bieżącą wodą.", "Przykładam lód bezpośrednio do skóry.", "Smaruję miejsce tłustym kremem i od razu zakładam opatrunek."], "a": 0}, {"n": 9, "q": "W ranie uda tkwi kawałek metalu. Jak postępujesz?", "o": ["Wyjmuję metal jednym ruchem, a potem zakładam opatrunek.", "Zostawiam metal w ranie, stabilizuję go opatrunkiem wokół i wzywam pomoc.", "Owijam ranę ciasno, dociskając wystający metal."], "a": 1}, {"n": 10, "q": "Silne krwawienie z nogi zagraża życiu i nie ustaje mimo mocnego ucisku rany. Pomoc jest już wezwana. Masz gotową opaskę zaciskową i umiesz jej użyć. Co robisz?", "o": ["Zakładam opaskę bezpośrednio na ranę.", "Zakładam opaskę powyżej rany i luzuję ją co kilka minut.", "Zakładam opaskę powyżej rany, nie na stawie. Zaciskam do ustania krwawienia, zapisuję godzinę i nie luzuję opaski."], "a": 2}], "ru": [{"n": 1, "q": "Работник упал рядом с повреждённым удлинителем. Вы подозреваете поражение электрическим током. Вы можете безопасно отключить питание в распределительном щите. Что вы делаете в первую очередь?", "o": ["Оттаскиваю работника, схватив его за одежду.", "Отключаю питание, прежде чем прикоснуться к работнику.", "Надеваю рабочие перчатки и отодвигаю провод."], "a": 1}, {"n": 2, "q": "Вы звоните по номеру 112. На стройку ведут два въезда, но проехать можно только через один. Что вы сообщаете?", "o": ["Название подрядчика и номер телефона руководителя.", "Только адрес стройки – спасатели сами найдут нужные ворота.", "Точное место, въезд, через который можно проехать, что случилось, а также число пострадавших и их состояние."], "a": 2}, {"n": 3, "q": "В безопасном месте взрослый работник не реагирует ни на голос, ни на прикосновение. Рядом никого нет, у вас есть телефон. Что вы делаете?", "o": ["Сразу звоню по номеру 112, включаю громкую связь и, пока идёт соединение, проверяю дыхание.", "Звоню только тогда, когда удостоверюсь, что он не дышит нормально.", "Сначала иду за аптечкой, а звоню, когда вернусь."], "a": 0}, {"n": 4, "q": "Вы делаете компрессии грудной клетки взрослому. Какие темп и глубина правильные?", "o": ["60–80 в минуту, 5–6 см.", "100–120 в минуту, 2–3 см.", "100–120 в минуту, 5–6 см."], "a": 2}, {"n": 5, "q": "Во время реанимации кто-то приносит AED – автоматический дефибриллятор. Что вы делаете?", "o": ["Не использую AED и жду, пока приедет бригада скорой помощи.", "Включаю AED, наклеиваю электроды на обнажённую грудную клетку и выполняю команды устройства.", "Наклеиваю электроды поверх футболки, чтобы не тратить время на обнажение грудной клетки."], "a": 1}, {"n": 6, "q": "Работник глубоко порезал предплечье. Кровь течёт обильно, в ране нет посторонних предметов, а другой человек вызывает помощь. Как вы начинаете останавливать кровотечение?", "o": ["Сильно и непрерывно давлю на место кровотечения через марлю или чистую ткань.", "Поднимаю руку выше головы, но на рану не давлю.", "Сначала промываю рану и только потом накладываю повязку."], "a": 0}, {"n": 7, "q": "Работник упал с лесов. Он в сознании, дышит нормально и жалуется на боль в шее. Ему больше ничего не угрожает. Что вы делаете?", "o": ["Помогаю ему встать, чтобы проверить, может ли он ходить.", "Переношу его в машину, чтобы быстрее довезти до больницы.", "Прошу его не двигаться, вызываю помощь и наблюдаю за его состоянием."], "a": 2}, {"n": 8, "q": "Работник прикоснулся к горячей детали и обжёг небольшой участок предплечья. Что вы делаете?", "o": ["Охлаждаю место ожога прохладной проточной водой.", "Прикладываю лёд прямо к коже.", "Смазываю это место жирным кремом и сразу накладываю повязку."], "a": 0}, {"n": 9, "q": "В ране на бедре застрял кусок металла. Как вы поступаете?", "o": ["Вынимаю металл одним движением, а затем накладываю повязку.", "Оставляю металл в ране, фиксирую его, накладывая повязку вокруг и вызываю помощь.", "Туго бинтую рану, прижимая торчащий металл."], "a": 1}, {"n": 10, "q": "Сильное кровотечение из ноги угрожает жизни и не останавливается, несмотря на сильное давление на рану. Помощь уже вызвана. У вас есть готовый жгут-турникет, и вы умеете им пользоваться. Что вы делаете?", "o": ["Накладываю жгут прямо на рану.", "Накладываю жгут выше раны и ослабляю его каждые несколько минут.", "Накладываю жгут выше раны, но не на сустав. Затягиваю, пока кровотечение не остановится, записываю время и не ослабляю жгут."], "a": 2}], "uk": [{"n": 1, "q": "Працівник упав біля пошкодженого подовжувача. Ви підозрюєте ураження електричним струмом. Ви можете безпечно вимкнути живлення в розподільчому щиті. Що ви робите насамперед?", "o": ["Відтягую працівника, схопивши його за одяг.", "Вимикаю живлення, перш ніж торкнутися працівника.", "Надягаю робочі рукавиці й відсуваю провід."], "a": 1}, {"n": 2, "q": "Ви телефонуєте на 112. На будівництво ведуть два в’їзди, але проїхати можна лише через один. Що ви повідомляєте?", "o": ["Назву підрядника й номер телефону керівника.", "Лише адресу будівництва – рятувальники самі знайдуть потрібну браму.", "Точне місце, в’їзд, яким можна проїхати, що сталося, а також кількість постраждалих і їхній стан."], "a": 2}, {"n": 3, "q": "У безпечному місці дорослий працівник не реагує ні на голос, ні на дотик. Поруч нікого немає, у вас є телефон. Що ви робите?", "o": ["Одразу телефоную на 112, вмикаю гучний зв’язок і, поки триває з’єднання, перевіряю дихання.", "Телефоную лише тоді, коли переконаюся, що він не дихає нормально.", "Спочатку йду по аптечку, а телефоную, коли повернуся."], "a": 0}, {"n": 4, "q": "Ви виконуєте компресії грудної клітки дорослому. Які темп і глибина правильні?", "o": ["60–80 за хвилину, 5–6 см.", "100–120 за хвилину, 2–3 см.", "100–120 за хвилину, 5–6 см."], "a": 2}, {"n": 5, "q": "Під час реанімації хтось приносить AED – автоматичний дефібрилятор. Що ви робите?", "o": ["Не використовую AED і чекаю, доки приїде бригада екстреної допомоги.", "Вмикаю AED, наклеюю електроди на оголену грудну клітку й виконую команди пристрою.", "Наклеюю електроди на футболку, щоб не гаяти часу на оголення грудної клітки."], "a": 1}, {"n": 6, "q": "Працівник глибоко порізав передпліччя. Кров тече рясно, у рані немає сторонніх предметів, а інша людина викликає допомогу. Як ви починаєте зупиняти кровотечу?", "o": ["Сильно й безперервно тисну на місце кровотечі через марлю або чисту тканину.", "Піднімаю руку вище голови, але на рану не тисну.", "Спочатку промиваю рану й лише потім накладаю пов’язку."], "a": 0}, {"n": 7, "q": "Працівник упав із риштування. Він при свідомості, дихає нормально й скаржиться на біль у шиї. Йому більше ніщо не загрожує. Що ви робите?", "o": ["Допомагаю йому встати, щоб перевірити, чи може він ходити.", "Переношу його в машину, щоб швидше довезти до лікарні.", "Прошу його не рухатися, викликаю допомогу й стежу за його станом."], "a": 2}, {"n": 8, "q": "Працівник торкнувся гарячої деталі й обпік невелику ділянку передпліччя. Що ви робите?", "o": ["Охолоджую місце опіку прохолодною проточною водою.", "Прикладаю лід безпосередньо до шкіри.", "Змащую це місце жирним кремом і одразу накладаю пов’язку."], "a": 0}, {"n": 9, "q": "У рані на стегні застряг шматок металу. Як ви дієте?", "o": ["Виймаю метал одним рухом, а потім накладаю пов’язку.", "Залишаю метал у рані, фіксую його пов’язкою навколо й викликаю допомогу.", "Туго бинтую рану, притискаючи метал, що стирчить."], "a": 1}, {"n": 10, "q": "Сильна кровотеча з ноги загрожує життю й не зупиняється, попри сильний тиск на рану. Допомогу вже викликано. У вас є готовий турнікет, і ви вмієте ним користуватися. Що ви робите?", "o": ["Накладаю турнікет безпосередньо на рану.", "Накладаю турнікет вище рани й послаблюю його кожні кілька хвилин.", "Накладаю турнікет вище рани, але не на суглоб. Затягую, доки кровотеча не зупиниться, записую час і не послаблюю турнікет."], "a": 2}]};
+var TX = {
+  pl: { mat: 'Materiały szkoleniowe', matn: 'Do pobrania i nauki przed testem (po polsku):', m1: 'Podstawy pierwszej pomocy (BLS)', m2: 'Pierwsza pomoc przedmedyczna', pg: 'str.', tab: 'Polski', tag: 'Test próbny', title: 'Test: pierwsza pomoc na budowie', r1: 'pytań w teście', r2: 'poprawnych odpowiedzi, aby zaliczyć', intro: 'Każde pytanie ma jedną poprawną odpowiedź. Po wybraniu odpowiedzi od razu zobaczysz, czy jest dobra. Na końcu pojawi się omówienie wszystkich pytań.', start: 'Rozpocznij test', q: 'Pytanie', of: 'z', now: 'Poprawnie', right: 'Poprawna', yours: 'Twoja odpowiedź', good: 'Dobrze!', bad: 'Źle. Prawidłowa odpowiedź: ', next: 'Następne pytanie', show: 'Pokaż wynik', res: 'Wynik', need: 'wymagane', okp: 'poprawnie', pass: 'Test zaliczony', fail: 'Test niezaliczony', again: 'Spróbuj ponownie', review: 'Omówienie pytań', g: 'Dobrze', b: 'Źle', yr: 'Twoja odpowiedź · poprawna' },
+  ru: { mat: 'Учебные материалы', matn: 'Для подготовки к тесту (на польском языке):', m1: 'Основы первой помощи (BLS)', m2: 'Первая доврачебная помощь', pg: 'стр.', tab: 'Русский', tag: 'Пробный тест', title: 'Тест: первая помощь на стройке', r1: 'вопросов в тесте', r2: 'правильных ответов, чтобы сдать', intro: 'В каждом вопросе один правильный ответ. После выбора сразу видно, верный ли он. В конце – разбор всех вопросов.', start: 'Пройти тест', q: 'Вопрос', of: 'из', now: 'Правильно', right: 'Правильный', yours: 'Ваш ответ', good: 'Верно!', bad: 'Неверно. Правильный ответ: ', next: 'Следующий вопрос', show: 'Показать результат', res: 'Результат', need: 'нужно', okp: 'правильно', pass: 'Тест сдан', fail: 'Тест не сдан', again: 'Пройти ещё раз', review: 'Разбор вопросов', g: 'Верно', b: 'Неверно', yr: 'Ваш ответ · правильный' },
+  uk: { mat: 'Навчальні матеріали', matn: 'Для підготовки до тесту (польською мовою):', m1: 'Основи першої допомоги (BLS)', m2: 'Перша долікарська допомога', pg: 'стор.', tab: 'Українська', tag: 'Пробний тест', title: 'Тест: перша допомога на будівництві', r1: 'питань у тесті', r2: 'правильних відповідей, щоб скласти', intro: 'У кожному питанні одна правильна відповідь. Після вибору одразу видно, чи вона правильна. Наприкінці – розбір усіх питань.', start: 'Пройти тест', q: 'Питання', of: 'з', now: 'Правильно', right: 'Правильна', yours: 'Ваша відповідь', good: 'Правильно!', bad: 'Неправильно. Правильна відповідь: ', next: 'Наступне питання', show: 'Показати результат', res: 'Результат', need: 'потрібно', okp: 'правильно', pass: 'Тест складено', fail: 'Тест не складено', again: 'Пройти ще раз', review: 'Розбір питань', g: 'Правильно', b: 'Неправильно', yr: 'Ваша відповідь · правильна' }
+};
+var LANGS = ['pl', 'ru', 'uk'], PASS = 8, LETTERS = ['A', 'B', 'C', 'D'];
+var app = document.getElementById('app');
+var L = 'pl', T, set = [], idx = 0, answers = [];
+function pickLang() {
+  var h = (location.hash || '').replace('#', '');
+  if (LANGS.indexOf(h) >= 0) return h;
+  try { var s = localStorage.getItem('pp-lang'); if (LANGS.indexOf(s) >= 0) return s; } catch (e) {}
+  return 'pl';
+}
+function setLang(l) {
+  L = l; T = TX[l]; set = QSA[l]; document.documentElement.lang = l; document.title = T.title;
+  try { localStorage.setItem('pp-lang', l); } catch (e) {}
+  if (location.hash !== '#' + l) { try { history.replaceState(null, '', '#' + l); } catch (e) { location.hash = l; } }
+}
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function score() { var s = 0; for (var i = 0; i < answers.length; i++) if (answers[i] === set[i].a) s++; return s; }
+function optRow(q, i, state, mark) {
+  var b = document.createElement(state === 'live' ? 'button' : 'div');
+  b.className = 'opt' + (state === 'right' ? ' right' : state === 'wrong' ? ' wrong' : '');
+  b.appendChild(el('span', 'l', LETTERS[i])); b.appendChild(el('span', 't', q.o[i]));
+  if (mark) b.appendChild(el('span', 'm', mark));
+  return b;
+}
+function tabs() {
+  var t = el('div', 'langs');
+  LANGS.forEach(function (l) {
+    var b = el('button', 'lb' + (l === L ? ' on' : ''), TX[l].tab); b.type = 'button';
+    b.setAttribute('aria-pressed', l === L ? 'true' : 'false');
+    b.addEventListener('click', function () { if (l === L) return; var inTest = answers.length || app.dataset.v === 'q'; setLang(l); if (app.dataset.v === 'r') result(); else if (app.dataset.v === 'q') renderQ(answers.length > idx); else start(); });
+    t.appendChild(b);
+  });
+  return t;
+}
+function mats() {
+  var c = el('div', 'card mats'); c.appendChild(el('p', 'tag', T.mat)); c.appendChild(el('p', null, T.matn));
+  [['pdf/BLS_Ambulans24_materialy.pdf', T.m1, 23, '8,8 MB'], ['pdf/Pierwsza_pomoc_przedmedyczna_materialy.pdf', T.m2, 26, '13 MB']].forEach(function (m) {
+    var a = el('a', 'mat'); a.href = m[0]; a.target = '_blank'; a.rel = 'noopener';
+    a.appendChild(el('span', 'mi', 'PDF')); var t = el('span', 'mt'); t.appendChild(el('b', null, m[1])); t.appendChild(el('small', null, m[2] + ' ' + T.pg + ' · ' + m[3])); a.appendChild(t); c.appendChild(a);
+  });
+  return c;
+}
+function start() {
+  app.dataset.v = 's'; app.replaceChildren();
+  app.appendChild(tabs()); app.appendChild(el('div', 'stripe'));
+  var head = el('div'); head.appendChild(el('p', 'tag', T.tag)); head.appendChild(el('h1', null, T.title)); app.appendChild(head);
+  var card = el('div', 'card'); var rules = el('div', 'rules');
+  [[String(set.length), T.r1], [String(PASS), T.r2]].forEach(function (r) { var d = el('div', 'rule'); d.appendChild(el('b', null, r[0])); d.appendChild(el('span', null, r[1])); rules.appendChild(d); });
+  card.appendChild(rules); card.appendChild(el('p', null, T.intro));
+  var b = el('button', 'btn', T.start); b.addEventListener('click', begin); card.appendChild(b);
+  app.appendChild(card); app.appendChild(mats());
+}
+function begin() { idx = 0; answers = []; window.scrollTo(0, 0); renderQ(); }
+function renderQ(answered) {
+  app.dataset.v = 'q'; var q = set[idx], N = set.length; app.replaceChildren();
+  app.appendChild(tabs());
+  var top = el('div', 'top'); top.appendChild(el('p', 'qnum', T.q + ' ' + (idx + 1) + ' ' + T.of + ' ' + N)); top.appendChild(el('p', 'score-now', T.now + ': ' + score())); app.appendChild(top);
+  var bar = el('div', 'bar');
+  for (var i = 0; i < N; i++) { var c = ''; if (i < answers.length) c = answers[i] === set[i].a ? 'ok' : 'bad'; else if (i === idx) c = 'cur'; bar.appendChild(el('i', c)); }
+  app.appendChild(bar);
+  var card = el('div', 'card'); card.appendChild(el('p', 'qtext', q.q));
+  var opts = el('div', 'opts'), chosen = answered ? answers[idx] : null;
+  for (var k = 0; k < q.o.length; k++) {
+    if (!answered) { var b = optRow(q, k, 'live'); (function (kk) { b.addEventListener('click', function () { answers[idx] = kk; renderQ(true); }); })(k); opts.appendChild(b); }
+    else { var st = '', mk = ''; if (k === q.a) { st = 'right'; mk = T.right; } else if (k === chosen) { st = 'wrong'; mk = T.yours; } opts.appendChild(optRow(q, k, st || 'idle', mk)); }
+  }
+  card.appendChild(opts);
+  if (answered) {
+    var ok = chosen === q.a;
+    card.appendChild(el('div', 'verdict ' + (ok ? 'ok' : 'bad'), ok ? T.good : T.bad + LETTERS[q.a] + '.'));
+    var nb = el('button', 'btn', idx === N - 1 ? T.show : T.next);
+    nb.addEventListener('click', function () { if (idx === N - 1) result(); else { idx++; window.scrollTo(0, 0); renderQ(); } });
+    card.appendChild(nb);
+    setTimeout(function () { nb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 30);
+  }
+  app.appendChild(card);
+}
+function result() {
+  app.dataset.v = 'r'; var s = score(), N = set.length, passed = s >= PASS; app.replaceChildren();
+  app.appendChild(tabs()); app.appendChild(el('div', 'stripe'));
+  var card = el('div', 'card'); card.appendChild(el('p', 'tag', T.res));
+  var big = el('div', 'result-big'); big.appendChild(el('b', null, String(s))); big.appendChild(el('span', null, T.of + ' ' + N + ' ' + T.okp + ' (' + T.need + ' ' + PASS + ')')); card.appendChild(big);
+  card.appendChild(el('span', 'pill ' + (passed ? 'ok' : 'bad'), passed ? T.pass : T.fail));
+  var acts = el('div', 'actions'); var again = el('button', 'btn', T.again); again.addEventListener('click', begin); acts.appendChild(again); card.appendChild(acts);
+  app.appendChild(card); app.appendChild(el('h2', null, T.review));
+  var rev = el('div', 'review');
+  set.forEach(function (q, i) {
+    var ok = answers[i] === q.a, box = el('div', 'rq'), h = el('div', 'rq-head');
+    h.appendChild(el('span', 'qnum', T.q + ' ' + (i + 1) + ' ' + T.of + ' ' + N)); h.appendChild(el('span', 'st ' + (ok ? 'ok' : 'bad'), ok ? T.g : T.b)); box.appendChild(h);
+    box.appendChild(el('p', 'qtext', q.q));
+    var opts = el('div', 'opts');
+    for (var k = 0; k < q.o.length; k++) { var st = 'idle', mk = ''; if (k === q.a) { st = 'right'; mk = k === answers[i] ? T.yr : T.right; } else if (k === answers[i]) { st = 'wrong'; mk = T.yours; } opts.appendChild(optRow(q, k, st, mk)); }
+    box.appendChild(opts); rev.appendChild(box);
+  });
+  app.appendChild(rev);
+  var a2 = el('div', 'actions'), b2 = el('button', 'btn', T.again); b2.addEventListener('click', begin); a2.appendChild(b2); app.appendChild(a2); app.appendChild(mats());
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', function () { var l = pickLang(); if (l !== L) { setLang(l); if (app.dataset.v === 'r') result(); else if (app.dataset.v === 'q') renderQ(answers.length > idx); else start(); } });
+setLang(pickLang()); start();
+
+</script>
+</body></html>
