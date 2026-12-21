@@ -192,30 +192,33 @@ function renderQ(answered) {
 
 var CERT_MAT = ['Podstawy pierwszej pomocy (BLS) – materiały szkoleniowe', 'Pierwsza pomoc przedmedyczna – materiały szkoleniowe'];
 function drawCert(d, cb) {
-  var W = 1754, H = 1240, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d');
+  var W = 1240, H = 1754, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d');
   var F = '"Barlow", Arial, sans-serif', FD = '"Barlow Condensed", "Arial Narrow", Arial, sans-serif';
+  function fit(t, w, size, wt, fam) { var s = size; do { x.font = wt + ' ' + s + 'px ' + fam; s -= 2; } while (x.measureText(t).width > w && s > 20); }
+  function wrap(t, y, w, lh) { var ws = t.split(' '), line = '', ys = y; ws.forEach(function (wd) { var tt = line ? line + ' ' + wd : wd; if (x.measureText(tt).width > w && line) { x.fillText(line, W / 2, ys); ys += lh; line = wd; } else line = tt; }); if (line) x.fillText(line, W / 2, ys); return ys; }
   x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
   x.strokeStyle = '#1b2430'; x.lineWidth = 6; x.strokeRect(40, 40, W - 80, H - 80); x.lineWidth = 2; x.strokeRect(58, 58, W - 116, H - 116);
-  x.save(); x.beginPath(); x.rect(58, 58, W - 116, 20); x.clip();
-  for (var i = -1; i * 40 < W; i++) { x.fillStyle = i % 2 ? '#1b2430' : '#f2b705'; x.beginPath(); var x0 = 58 + i * 40; x.moveTo(x0, 58); x.lineTo(x0 + 20, 58); x.lineTo(x0, 78); x.lineTo(x0 - 20, 78); x.closePath(); x.fill(); }
+  x.save(); x.beginPath(); x.rect(58, 58, W - 116, 22); x.clip();
+  for (var i = -1; i * 40 < W; i++) { x.fillStyle = i % 2 ? '#1b2430' : '#f2b705'; x.beginPath(); var x0 = 58 + i * 40; x.moveTo(x0, 58); x.lineTo(x0 + 20, 58); x.lineTo(x0, 80); x.lineTo(x0 - 20, 80); x.closePath(); x.fill(); }
   x.restore();
   x.textAlign = 'center'; x.fillStyle = '#1b2430';
-  x.font = '700 92px ' + FD; x.fillText('ZAŚWIADCZENIE', W / 2, 210);
-  x.font = '400 34px ' + F; x.fillStyle = '#5d6877'; x.fillText('Niniejszym potwierdza się, że', W / 2, 290);
-  x.fillStyle = '#1b2430'; x.font = '700 76px ' + F; x.fillText(d.first + ' ' + d.last, W / 2, 390);
-  x.fillStyle = '#d5d9d2'; x.fillRect(W / 2 - 420, 412, 840, 3);
-  x.fillStyle = '#1b2430'; x.font = '400 34px ' + F; x.fillText('ukończył(a) z wynikiem pozytywnym test wiedzy', W / 2, 480);
-  x.font = '700 46px ' + F; x.fillText('„Pierwsza pomoc PPP”', W / 2, 545);
-  x.font = '600 38px ' + F; x.fillText('Wynik: ' + d.score + ' / ' + d.total + ' poprawnych odpowiedzi (próg zaliczenia: 8 / 10)', W / 2, 615);
-  x.font = '400 30px ' + F; x.fillText('Uczestnik oświadcza, że zapoznał(a) się z materiałami szkoleniowymi:', W / 2, 690);
-  x.font = '400 28px ' + F; x.fillStyle = '#5d6877'; x.fillText('• ' + CERT_MAT[0], W / 2, 735); x.fillText('• ' + CERT_MAT[1], W / 2, 775);
+  x.font = '700 104px ' + FD; x.fillText('ZAŚWIADCZENIE', W / 2, 300);
+  x.fillStyle = '#f2b705'; x.fillRect(W / 2 - 90, 335, 180, 8);
+  x.fillStyle = '#5d6877'; x.font = '400 36px ' + F; x.fillText('Niniejszym potwierdza się, że', W / 2, 470);
+  x.fillStyle = '#1b2430'; fit(d.first + ' ' + d.last, W - 260, 80, '700', F); x.fillText(d.first + ' ' + d.last, W / 2, 590);
+  x.fillStyle = '#d5d9d2'; x.fillRect(180, 625, W - 360, 3);
+  x.fillStyle = '#1b2430'; x.font = '400 36px ' + F; x.fillText('ukończył(a) z wynikiem pozytywnym test wiedzy', W / 2, 720);
+  x.font = '700 60px ' + F; x.fillText('„Pierwsza pomoc PPP”', W / 2, 810);
+  x.font = '600 40px ' + F; x.fillText('Wynik: ' + d.score + ' / ' + d.total + ' poprawnych odpowiedzi', W / 2, 920);
+  x.font = '400 32px ' + F; x.fillStyle = '#5d6877'; x.fillText('(próg zaliczenia: 8 / 10)', W / 2, 968);
+  x.fillStyle = '#1b2430'; x.font = '400 32px ' + F; var y = wrap('Uczestnik oświadcza, że zapoznał(a) się z materiałami szkoleniowymi:', 1075, W - 300, 44);
+  x.font = '400 30px ' + F; x.fillStyle = '#5d6877'; x.fillText('• ' + CERT_MAT[0], W / 2, y + 60); x.fillText('• ' + CERT_MAT[1], W / 2, y + 104);
   var dt = d.at instanceof Date ? d.at : new Date(d.at), ds = ('0' + dt.getDate()).slice(-2) + '.' + ('0' + (dt.getMonth() + 1)).slice(-2) + '.' + dt.getFullYear();
-  x.textAlign = 'left'; x.fillStyle = '#1b2430'; x.font = '400 30px ' + F; x.fillText('Data: ' + ds, 160, 1080);
   var im = new Image(); im.onload = function () {
-    var bw = 520, bh = Math.round(bw * im.height / im.width); if (bh > 200) { bh = 200; bw = Math.round(bh * im.width / im.height); }
-    var bx = W - 160 - 520 + (520 - bw) / 2, by = 1050 - bh;
-    x.globalCompositeOperation = 'multiply'; x.drawImage(im, bx, by, bw, bh); x.globalCompositeOperation = 'source-over';
-    x.fillStyle = '#1b2430'; x.fillRect(W - 160 - 520, 1058, 520, 2); x.textAlign = 'center'; x.font = '400 26px ' + F; x.fillStyle = '#5d6877'; x.fillText('Podpis uczestnika', W - 160 - 260, 1095);
+    var SX = W - 140 - 480, SY = 1560, bw = 480, bh = Math.round(bw * im.height / im.width); if (bh > 190) { bh = 190; bw = Math.round(bh * im.width / im.height); }
+    x.globalCompositeOperation = 'multiply'; x.drawImage(im, SX + (480 - bw) / 2, SY - 8 - bh, bw, bh); x.globalCompositeOperation = 'source-over';
+    x.fillStyle = '#1b2430'; x.fillRect(SX, SY, 480, 2); x.font = '400 28px ' + F; x.fillStyle = '#5d6877'; x.fillText('Podpis uczestnika', SX + 240, SY + 40);
+    x.fillStyle = '#1b2430'; x.fillRect(140, SY, 360, 2); x.font = '400 34px ' + F; x.fillText(ds, 320, SY - 18); x.fillStyle = '#5d6877'; x.font = '400 28px ' + F; x.fillText('Data', 320, SY + 40);
     cb(cv);
   }; im.src = d.sig;
 }
@@ -227,7 +230,7 @@ function showCert(c, d) {
   var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
   ready.then(function () { drawCert(d, function (cv) {
     var url = cv.toDataURL('image/jpeg', 0.92), img = new Image(); img.src = url; img.alt = 'Zaświadczenie'; box.appendChild(img);
-    function pdfBlob() { var J = window.jspdf && window.jspdf.jsPDF; if (!J) return null; var doc = new J({ orientation: 'landscape', unit: 'mm', format: 'a4' }); doc.addImage(url, 'JPEG', 0, 0, 297, 210); return doc.output('blob'); }
+    function pdfBlob() { var J = window.jspdf && window.jspdf.jsPDF; if (!J) return null; var doc = new J({ orientation: 'portrait', unit: 'mm', format: 'a4' }); doc.addImage(url, 'JPEG', 0, 0, 210, 297); return doc.output('blob'); }
     function dl(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
     var b1 = el('button', 'btn', T.pdf); b1.addEventListener('click', function () { var b = pdfBlob(); if (b) dl(b, certFile(d) + '.pdf'); }); acts.appendChild(b1);
     var b2 = el('button', 'btn ghost', T.png); b2.addEventListener('click', function () { cv.toBlob(function (b) { dl(b, certFile(d) + '.jpg'); }, 'image/jpeg', 0.92); }); acts.appendChild(b2);
