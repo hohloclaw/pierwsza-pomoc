@@ -201,13 +201,10 @@ function drawCert(d, cb) {
   function wrap(t, y, w, lh) { var ws = t.split(' '), line = '', ys = y; ws.forEach(function (wd) { var tt = line ? line + ' ' + wd : wd; if (x.measureText(tt).width > w && line) { x.fillText(line, W / 2, ys); ys += lh; line = wd; } else line = tt; }); if (line) x.fillText(line, W / 2, ys); return ys; }
   x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
   x.strokeStyle = '#1b2430'; x.lineWidth = 6; x.strokeRect(40, 40, W - 80, H - 80); x.lineWidth = 2; x.strokeRect(58, 58, W - 116, H - 116);
-  x.save(); x.beginPath(); x.rect(58, 58, W - 116, 22); x.clip();
-  for (var i = -1; i * 40 < W; i++) { x.fillStyle = i % 2 ? '#1b2430' : '#f2b705'; x.beginPath(); var x0 = 58 + i * 40; x.moveTo(x0, 58); x.lineTo(x0 + 20, 58); x.lineTo(x0, 80); x.lineTo(x0 - 20, 80); x.closePath(); x.fill(); }
-  x.restore();
   x.textAlign = 'center'; x.fillStyle = '#1b2430';
-  if (LOGO && LOGO.width) { var lw = 520, lh = Math.round(lw * LOGO.height / LOGO.width); x.drawImage(LOGO, (W - lw) / 2, 120, lw, lh); }
-  x.fillStyle = '#1b2430'; x.font = '700 84px ' + FD; x.fillText('ZAŚWIADCZENIE', W / 2, 425);
-  x.fillStyle = '#f2b705'; x.fillRect(W / 2 - 80, 452, 160, 7);
+  if (LOGO && LOGO.width) { var lw = 280, lh = Math.round(lw * LOGO.height / LOGO.width); x.drawImage(LOGO, 110, 105, lw, lh); }
+  x.fillStyle = '#1b2430'; x.font = '700 84px ' + FD; x.fillText('ZAŚWIADCZENIE', W / 2, 405);
+  x.fillStyle = '#f2b705'; x.fillRect(W / 2 - 80, 432, 160, 7);
   x.fillStyle = '#5d6877'; x.font = '400 36px ' + F; x.fillText('Niniejszym potwierdza się, że', W / 2, 560);
   x.fillStyle = '#1b2430'; fit(d.first + ' ' + d.last, W - 260, 80, '700', F); x.fillText(d.first + ' ' + d.last, W / 2, 665);
   x.fillStyle = '#d5d9d2'; x.fillRect(180, 700, W - 360, 3);
