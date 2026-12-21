@@ -191,6 +191,25 @@ function renderQ(answered) {
 }
 
 var CERT_MAT = ['Podstawy pierwszej pomocy (BLS) – materiały szkoleniowe', 'Pierwsza pomoc przedmedyczna – materiały szkoleniowe'];
+var CERT_BG = 3;
+function certBg(x, W, H, k) {
+  if (k === 1) { // ornamental guilloche frame
+    x.save(); x.strokeStyle = 'rgba(150,120,60,0.55)'; x.lineWidth = 1;
+    var m = 72, bw = 46;
+    function band(x0, y0, len, horiz) { for (var p = 0; p < 3; p++) { x.beginPath(); for (var t = 0; t <= len; t += 2) { var o = Math.sin(t / 9 + p * 2.1) * (bw / 2 - 4) * Math.cos(t / 37 + p); var px = horiz ? x0 + t : x0 + bw / 2 + o, py = horiz ? y0 + bw / 2 + o : y0 + t; t ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); } }
+    band(m, m, W - 2 * m, true); band(m, H - m - bw, W - 2 * m, true); band(m, m, H - 2 * m, false); band(W - m - bw, m, H - 2 * m, false);
+    x.strokeStyle = 'rgba(150,120,60,0.8)'; x.lineWidth = 2; x.strokeRect(m, m, W - 2 * m, H - 2 * m); x.strokeRect(m + bw, m + bw, W - 2 * (m + bw), H - 2 * (m + bw)); x.restore();
+  } else if (k === 2) { // light security pattern over the page
+    x.save(); x.fillStyle = '#fbfaf6'; x.fillRect(0, 0, W, H); x.strokeStyle = 'rgba(70,110,150,0.10)'; x.lineWidth = 1;
+    for (var r = -H; r < W + H; r += 14) { x.beginPath(); for (var t = 0; t <= H; t += 6) { var px = r + t * 0.35 + Math.sin(t / 40) * 10; t ? x.lineTo(px, t) : x.moveTo(px, t); } x.stroke(); }
+    for (var r2 = -H; r2 < W + H; r2 += 14) { x.beginPath(); for (var t2 = 0; t2 <= H; t2 += 6) { var px2 = r2 - t2 * 0.35 + Math.sin(t2 / 40) * 10; t2 ? x.lineTo(px2, t2) : x.moveTo(px2, t2); } x.stroke(); }
+    x.restore();
+  } else if (k === 3) { // cream paper with faded logo watermark
+    x.save(); var g = x.createRadialGradient(W / 2, H / 2, 100, W / 2, H / 2, H * 0.75); g.addColorStop(0, '#fffdf8'); g.addColorStop(1, '#f5efe2'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    if (LOGO && LOGO.width) { x.globalCompositeOperation = 'multiply'; x.globalAlpha = 0.07; var lw = 900, lh = lw * LOGO.height / LOGO.width; x.drawImage(LOGO, (W - lw) / 2, (H - lh) / 2 + 80, lw, lh); }
+    x.restore();
+  }
+}
 var LOGO = null;
 function loadLogo(cb) { if (LOGO) return cb(); var i = new Image(); i.onload = function () { LOGO = i; cb(); }; i.onerror = function () { cb(); }; i.src = 'logo.png'; }
 function drawCert(d, cb) {
@@ -199,10 +218,10 @@ function drawCert(d, cb) {
   var F = '"Barlow", Arial, sans-serif', FD = '"Barlow Condensed", "Arial Narrow", Arial, sans-serif';
   function fit(t, w, size, wt, fam) { var s = size; do { x.font = wt + ' ' + s + 'px ' + fam; s -= 2; } while (x.measureText(t).width > w && s > 20); }
   function wrap(t, y, w, lh) { var ws = t.split(' '), line = '', ys = y; ws.forEach(function (wd) { var tt = line ? line + ' ' + wd : wd; if (x.measureText(tt).width > w && line) { x.fillText(line, W / 2, ys); ys += lh; line = wd; } else line = tt; }); if (line) x.fillText(line, W / 2, ys); return ys; }
-  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
-  x.strokeStyle = '#1b2430'; x.lineWidth = 6; x.strokeRect(40, 40, W - 80, H - 80); x.lineWidth = 2; x.strokeRect(58, 58, W - 116, H - 116);
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); certBg(x, W, H, CERT_BG);
+  x.strokeStyle = CERT_BG === 1 ? '#7a6232' : '#1b2430'; x.lineWidth = 6; x.strokeRect(40, 40, W - 80, H - 80); x.lineWidth = 2; if (CERT_BG !== 1) x.strokeRect(58, 58, W - 116, H - 116);
   x.textAlign = 'center'; x.fillStyle = '#1b2430';
-  if (LOGO && LOGO.width) { var lw = 280, lh = Math.round(lw * LOGO.height / LOGO.width); x.drawImage(LOGO, 110, 105, lw, lh); }
+  if (LOGO && LOGO.width) { var lw = 280, lh = Math.round(lw * LOGO.height / LOGO.width); x.save(); x.globalCompositeOperation = 'multiply'; x.drawImage(LOGO, CERT_BG === 1 ? 145 : 110, CERT_BG === 1 ? 140 : 105, lw, lh); x.restore(); }
   x.fillStyle = '#1b2430'; x.font = '700 84px ' + FD; x.fillText('ZAŚWIADCZENIE', W / 2, 405);
   x.fillStyle = '#f2b705'; x.fillRect(W / 2 - 80, 432, 160, 7);
   x.fillStyle = '#5d6877'; x.font = '400 36px ' + F; x.fillText('Niniejszym potwierdza się, że', W / 2, 540);
@@ -217,10 +236,12 @@ function drawCert(d, cb) {
   x.font = '400 30px ' + F; x.fillStyle = '#5d6877'; x.fillText('• ' + CERT_MAT[0], W / 2, y + 60); x.fillText('• ' + CERT_MAT[1], W / 2, y + 104);
   var dt = d.at instanceof Date ? d.at : new Date(d.at), ds = ('0' + dt.getDate()).slice(-2) + '.' + ('0' + (dt.getMonth() + 1)).slice(-2) + '.' + dt.getFullYear();
   var im = new Image(); im.onload = function () {
-    var SX = W - 140 - 480, SY = 1580, bw = 480, bh = Math.round(bw * im.height / im.width); if (bh > 190) { bh = 190; bw = Math.round(bh * im.width / im.height); }
+    var SX = W - 140 - 480, SY = 1450, bw = 480, bh = Math.round(bw * im.height / im.width); if (bh > 130) { bh = 130; bw = Math.round(bh * im.width / im.height); }
     x.globalCompositeOperation = 'multiply'; x.drawImage(im, SX + (480 - bw) / 2, SY - 8 - bh, bw, bh); x.globalCompositeOperation = 'source-over';
     x.fillStyle = '#1b2430'; x.fillRect(SX, SY, 480, 2); x.font = '400 28px ' + F; x.fillStyle = '#5d6877'; x.fillText('Podpis uczestnika', SX + 240, SY + 40);
     x.fillStyle = '#1b2430'; x.fillRect(140, SY, 360, 2); x.font = '400 34px ' + F; x.fillText(ds, 320, SY - 18); x.fillStyle = '#5d6877'; x.font = '400 28px ' + F; x.fillText('Data', 320, SY + 40);
+    var Y2 = 1625; x.fillStyle = '#1b2430'; x.fillRect(140, Y2, 420, 2); x.fillRect(W - 140 - 480, Y2, 480, 2); x.fillStyle = '#5d6877'; x.font = '400 26px ' + F;
+    x.fillText('Pieczęć organizatora szkolenia', 350, Y2 + 38); x.fillText('Podpis osoby prowadzącej szkolenie', W - 140 - 240, Y2 + 38);
     cb(cv);
   }; im.src = d.sig;
 }
