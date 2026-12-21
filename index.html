@@ -191,7 +191,10 @@ function renderQ(answered) {
 }
 
 var CERT_MAT = ['Podstawy pierwszej pomocy (BLS) – materiały szkoleniowe', 'Pierwsza pomoc przedmedyczna – materiały szkoleniowe'];
+var LOGO = null;
+function loadLogo(cb) { if (LOGO) return cb(); var i = new Image(); i.onload = function () { LOGO = i; cb(); }; i.onerror = function () { cb(); }; i.src = 'logo.png'; }
 function drawCert(d, cb) {
+  if (!LOGO) return loadLogo(function () { LOGO = LOGO || {}; drawCert(d, cb); });
   var W = 1240, H = 1754, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d');
   var F = '"Barlow", Arial, sans-serif', FD = '"Barlow Condensed", "Arial Narrow", Arial, sans-serif';
   function fit(t, w, size, wt, fam) { var s = size; do { x.font = wt + ' ' + s + 'px ' + fam; s -= 2; } while (x.measureText(t).width > w && s > 20); }
@@ -202,20 +205,21 @@ function drawCert(d, cb) {
   for (var i = -1; i * 40 < W; i++) { x.fillStyle = i % 2 ? '#1b2430' : '#f2b705'; x.beginPath(); var x0 = 58 + i * 40; x.moveTo(x0, 58); x.lineTo(x0 + 20, 58); x.lineTo(x0, 80); x.lineTo(x0 - 20, 80); x.closePath(); x.fill(); }
   x.restore();
   x.textAlign = 'center'; x.fillStyle = '#1b2430';
-  x.font = '700 104px ' + FD; x.fillText('ZAŚWIADCZENIE', W / 2, 300);
-  x.fillStyle = '#f2b705'; x.fillRect(W / 2 - 90, 335, 180, 8);
-  x.fillStyle = '#5d6877'; x.font = '400 36px ' + F; x.fillText('Niniejszym potwierdza się, że', W / 2, 470);
-  x.fillStyle = '#1b2430'; fit(d.first + ' ' + d.last, W - 260, 80, '700', F); x.fillText(d.first + ' ' + d.last, W / 2, 590);
-  x.fillStyle = '#d5d9d2'; x.fillRect(180, 625, W - 360, 3);
-  x.fillStyle = '#1b2430'; x.font = '400 36px ' + F; x.fillText('ukończył(a) z wynikiem pozytywnym test wiedzy', W / 2, 720);
-  x.font = '700 60px ' + F; x.fillText('„Pierwsza pomoc PPP”', W / 2, 810);
-  x.font = '600 40px ' + F; x.fillText('Wynik: ' + d.score + ' / ' + d.total + ' poprawnych odpowiedzi', W / 2, 920);
-  x.font = '400 32px ' + F; x.fillStyle = '#5d6877'; x.fillText('(próg zaliczenia: 8 / 10)', W / 2, 968);
-  x.fillStyle = '#1b2430'; x.font = '400 32px ' + F; var y = wrap('Uczestnik oświadcza, że zapoznał(a) się z materiałami szkoleniowymi:', 1075, W - 300, 44);
+  if (LOGO && LOGO.width) { var lw = 520, lh = Math.round(lw * LOGO.height / LOGO.width); x.drawImage(LOGO, (W - lw) / 2, 120, lw, lh); }
+  x.fillStyle = '#1b2430'; x.font = '700 84px ' + FD; x.fillText('ZAŚWIADCZENIE', W / 2, 425);
+  x.fillStyle = '#f2b705'; x.fillRect(W / 2 - 80, 452, 160, 7);
+  x.fillStyle = '#5d6877'; x.font = '400 36px ' + F; x.fillText('Niniejszym potwierdza się, że', W / 2, 560);
+  x.fillStyle = '#1b2430'; fit(d.first + ' ' + d.last, W - 260, 80, '700', F); x.fillText(d.first + ' ' + d.last, W / 2, 665);
+  x.fillStyle = '#d5d9d2'; x.fillRect(180, 700, W - 360, 3);
+  x.fillStyle = '#1b2430'; x.font = '400 36px ' + F; x.fillText('ukończył(a) z wynikiem pozytywnym test wiedzy', W / 2, 790);
+  x.font = '700 60px ' + F; x.fillText('„Pierwsza pomoc PPP”', W / 2, 872);
+  x.font = '600 40px ' + F; x.fillText('Wynik: ' + d.score + ' / ' + d.total + ' poprawnych odpowiedzi', W / 2, 970);
+  x.font = '400 32px ' + F; x.fillStyle = '#5d6877'; x.fillText('(próg zaliczenia: 8 / 10)', W / 2, 1015);
+  x.fillStyle = '#1b2430'; x.font = '400 32px ' + F; var y = wrap('Uczestnik oświadcza, że zapoznał(a) się z materiałami szkoleniowymi:', 1110, W - 300, 44);
   x.font = '400 30px ' + F; x.fillStyle = '#5d6877'; x.fillText('• ' + CERT_MAT[0], W / 2, y + 60); x.fillText('• ' + CERT_MAT[1], W / 2, y + 104);
   var dt = d.at instanceof Date ? d.at : new Date(d.at), ds = ('0' + dt.getDate()).slice(-2) + '.' + ('0' + (dt.getMonth() + 1)).slice(-2) + '.' + dt.getFullYear();
   var im = new Image(); im.onload = function () {
-    var SX = W - 140 - 480, SY = 1560, bw = 480, bh = Math.round(bw * im.height / im.width); if (bh > 190) { bh = 190; bw = Math.round(bh * im.width / im.height); }
+    var SX = W - 140 - 480, SY = 1580, bw = 480, bh = Math.round(bw * im.height / im.width); if (bh > 190) { bh = 190; bw = Math.round(bh * im.width / im.height); }
     x.globalCompositeOperation = 'multiply'; x.drawImage(im, SX + (480 - bw) / 2, SY - 8 - bh, bw, bh); x.globalCompositeOperation = 'source-over';
     x.fillStyle = '#1b2430'; x.fillRect(SX, SY, 480, 2); x.font = '400 28px ' + F; x.fillStyle = '#5d6877'; x.fillText('Podpis uczestnika', SX + 240, SY + 40);
     x.fillStyle = '#1b2430'; x.fillRect(140, SY, 360, 2); x.font = '400 34px ' + F; x.fillText(ds, 320, SY - 18); x.fillStyle = '#5d6877'; x.font = '400 28px ' + F; x.fillText('Data', 320, SY + 40);
