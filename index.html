@@ -227,21 +227,18 @@ function drawCert(d, cb) {
   x.fillStyle = '#5d6877'; x.font = '400 36px ' + F; x.fillText('Niniejszym potwierdza się, że', W / 2, 540);
   x.fillStyle = '#1b2430'; fit(d.first + ' ' + d.last, W - 260, 80, '700', F); x.fillText(d.first + ' ' + d.last, W / 2, 645);
   x.fillStyle = '#d5d9d2'; x.fillRect(180, 680, W - 360, 3);
-  x.fillStyle = '#1b2430'; x.font = '400 36px ' + F; x.fillText('odbył(a) szkolenie', W / 2, 765);
+  x.fillStyle = '#1b2430'; x.font = '400 36px ' + F; x.fillText('ukończył(a) z wynikiem pozytywnym test wiedzy', W / 2, 765);
   x.font = '700 60px ' + F; x.fillText('„Pierwsza pomoc PPP”', W / 2, 850);
-  x.font = '400 36px ' + F; x.fillText('oraz ukończył(a) z wynikiem pozytywnym test wiedzy', W / 2, 935);
-  x.font = '600 40px ' + F; x.fillText('Wynik: ' + d.score + ' / ' + d.total + ' poprawnych odpowiedzi', W / 2, 1020);
-  x.font = '400 32px ' + F; x.fillStyle = '#5d6877'; x.fillText('(próg zaliczenia: 8 / 10)', W / 2, 1064);
-  x.fillStyle = '#1b2430'; x.font = '400 32px ' + F; var y = wrap('Uczestnik oświadcza, że odbył(a) szkolenie i zapoznał(a) się z materiałami szkoleniowymi:', 1150, W - 300, 44);
+  x.font = '600 40px ' + F; x.fillText('Wynik: ' + d.score + ' / ' + d.total + ' poprawnych odpowiedzi', W / 2, 960);
+  x.font = '400 32px ' + F; x.fillStyle = '#5d6877'; x.fillText('(próg zaliczenia: 8 / 10)', W / 2, 1005);
+  x.fillStyle = '#1b2430'; x.font = '400 32px ' + F; var y = wrap('Uczestnik oświadcza, że zapoznał(a) się z materiałami szkoleniowymi:', 1110, W - 300, 44);
   x.font = '400 30px ' + F; x.fillStyle = '#5d6877'; x.fillText('• ' + CERT_MAT[0], W / 2, y + 60); x.fillText('• ' + CERT_MAT[1], W / 2, y + 104);
   var dt = d.at instanceof Date ? d.at : new Date(d.at), ds = ('0' + dt.getDate()).slice(-2) + '.' + ('0' + (dt.getMonth() + 1)).slice(-2) + '.' + dt.getFullYear();
   var im = new Image(); im.onload = function () {
-    var SX = W - 140 - 480, SY = 1450, bw = 480, bh = Math.round(bw * im.height / im.width); if (bh > 130) { bh = 130; bw = Math.round(bh * im.width / im.height); }
+    var SX = W - 140 - 480, SY = 1580, bw = 480, bh = Math.round(bw * im.height / im.width); if (bh > 190) { bh = 190; bw = Math.round(bh * im.width / im.height); }
     x.globalCompositeOperation = 'multiply'; x.drawImage(im, SX + (480 - bw) / 2, SY - 8 - bh, bw, bh); x.globalCompositeOperation = 'source-over';
     x.fillStyle = '#1b2430'; x.fillRect(SX, SY, 480, 2); x.font = '400 28px ' + F; x.fillStyle = '#5d6877'; x.fillText('Podpis uczestnika', SX + 240, SY + 40);
     x.fillStyle = '#1b2430'; x.fillRect(140, SY, 360, 2); x.font = '400 34px ' + F; x.fillText(ds, 320, SY - 18); x.fillStyle = '#5d6877'; x.font = '400 28px ' + F; x.fillText('Data', 320, SY + 40);
-    var Y2 = 1625; x.fillStyle = '#1b2430'; x.fillRect(140, Y2, 420, 2); x.fillRect(W - 140 - 480, Y2, 480, 2); x.fillStyle = '#5d6877'; x.font = '400 26px ' + F;
-    x.fillText('Pieczęć organizatora szkolenia', 350, Y2 + 38); x.fillText('Podpis osoby prowadzącej szkolenie', W - 140 - 240, Y2 + 38);
     cb(cv);
   }; im.src = d.sig;
 }
@@ -273,7 +270,6 @@ function certCard(s, N) {
   var sw = el('div', 'fld'); sw.appendChild(el('span', null, T.sg));
   var pad = el('div', 'sigpad'); var cv = document.createElement('canvas'); pad.appendChild(cv);
   var clr = el('button', 'sigclr', T.clr); clr.type = 'button'; pad.appendChild(clr); sw.appendChild(pad); c.appendChild(sw);
-  var ck2 = el('label', 'chk'); var cb2 = document.createElement('input'); cb2.type = 'checkbox'; ck2.appendChild(cb2); ck2.appendChild(el('span', null, T.chk2)); c.appendChild(ck2);
   var ck = el('label', 'chk'); var cb = document.createElement('input'); cb.type = 'checkbox'; ck.appendChild(cb); ck.appendChild(el('span', null, T.chk)); c.appendChild(ck);
   var err = el('p', 'err'); err.hidden = true; c.appendChild(err);
   var btn = el('button', 'btn', T.send); c.appendChild(btn);
@@ -290,11 +286,10 @@ function certCard(s, N) {
     var f = fi.value.trim(), l = li.value.trim(); err.hidden = true;
     if (!RX.test(f) || !RX.test(l)) { err.textContent = T.eName; err.hidden = false; return; }
     if (!drawn) { err.textContent = T.eSig; err.hidden = false; return; }
-    if (!cb2.checked) { err.textContent = T.eChk2; err.hidden = false; return; }
     if (!cb.checked) { err.textContent = T.eChk; err.hidden = false; return; }
     var out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height; var o = out.getContext('2d'); o.fillStyle = '#fff'; o.fillRect(0, 0, out.width, out.height); o.drawImage(cv, 0, 0);
     btn.disabled = true; btn.textContent = T.sending;
-    fetch('/api/wynik', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ first: f, last: l, score: s, total: N, lang: L, materials: true, training: true, answers: answers, sig: out.toDataURL('image/png') }) })
+    fetch('/api/wynik', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ first: f, last: l, score: s, total: N, lang: L, materials: true, answers: answers, sig: out.toDataURL('image/png') }) })
       .then(function (r) { if (!r.ok) throw 0; return r.json(); })
       .then(function () { SENT = { first: f, last: l, score: s, total: N, sig: out.toDataURL('image/png'), at: new Date() }; c.replaceWith(certCard(s, N)); })
       .catch(function () { btn.disabled = false; btn.textContent = T.send; err.textContent = T.eNet; err.hidden = false; });

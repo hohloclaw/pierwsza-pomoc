@@ -8,11 +8,11 @@ export async function onRequestPost({ request, env }) {
   const score = d.score | 0, total = d.total | 0, sig = String(d.sig || '');
   if (!RX.test(first) || !RX.test(last)) return J({ error: 'name' }, 400);
   if (total !== 10 || score < 8 || score > 10) return J({ error: 'score' }, 400);
-  if (d.materials !== true || d.training !== true) return J({ error: 'materials' }, 400);
+  if (d.materials !== true) return J({ error: 'materials' }, 400);
   if (!sig.startsWith('data:image/png;base64,') || sig.length > 400000) return J({ error: 'sig' }, 400);
   const at = new Date().toISOString();
   const key = 'r:' + at + ':' + Math.random().toString(36).slice(2, 8);
-  const rec = { first, last, score, total, materials: true, training: true, lang: String(d.lang || '').slice(0, 2), answers: Array.isArray(d.answers) ? d.answers.slice(0, 10) : [], sig, at };
+  const rec = { first, last, score, total, materials: true, lang: String(d.lang || '').slice(0, 2), answers: Array.isArray(d.answers) ? d.answers.slice(0, 10) : [], sig, at };
   await env.RESULTS.put(key, JSON.stringify(rec));
   return J({ ok: true });
 }
